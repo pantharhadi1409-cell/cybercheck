@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield AI | Intelligent Security System</title>
+
+    <!-- Fonts: Orbitron & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons: FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Libraries: Three.js & Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* -----------------------------------------------------------
+           CSS VARIABLES & RESET
+        ----------------------------------------------------------- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: rgba(20, 20, 25, 0.6);
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+
+            --neon-blue: #00f3ff;
+            --neon-green: #0aff0a;
+            --neon-red: #ff003c;
+            --neon-purple: #bc13fe;
+
+            --font-head: 'Orbitron', sans-serif;
+            --font-body: 'Poppins', sans-serif;
+
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --glass-blur: 12px;
+            --transition: 0.3s ease;
+        }
+
+        /* Light Mode Override */
+        body.light-mode {
+            --bg-dark: #e0e5ec;
+            --bg-panel: rgba(255, 255, 255, 0.7);
+            --bg-card: rgba(0, 0, 0, 0.03);
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --neon-blue: #0077ff;
+            --neon-green: #00aa00;
+            --neon-red: #cc0000;
+            --glass-border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: var(--neon-blue) var(--bg-dark);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            transition: background-color var(--transition), color var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 4px;
+        }
+
+        /* -----------------------------------------------------------
+           UTILITIES & ANIMATIONS
+        ----------------------------------------------------------- */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .neon-text-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .neon-text-green {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(10, 255, 10, 0.5);
+        }
+
+        .neon-text-red {
+            color: var(--neon-red);
+            text-shadow: 0 0 10px rgba(255, 0, 60, 0.5);
+        }
+
+        @keyframes scanline {
+            0% {
+                top: 0%;
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 243, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 243, 255, 0);
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           LOADING SCREEN
+        ----------------------------------------------------------- */
+        #loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-head);
+        }
+
+        .loader-content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader-logo {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+        }
+
+        .scan-bar {
+            width: 300px;
+            height: 4px;
+            background: #333;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .scan-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--neon-blue);
+            transition: width 0.1s;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .loader-log {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--neon-green);
+            font-family: monospace;
+            height: 20px;
+        }
+
+        /* -----------------------------------------------------------
+           HEADER & NAV
+        ----------------------------------------------------------- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: var(--font-head);
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--neon-blue);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .sys-info {
+            display: flex;
+            gap: 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-family: var(--font-head);
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--neon-blue);
+            color: #000;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--neon-blue);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Mobile Navigation Menu */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-direction: column;
+            padding: 20px;
+            gap: 10px;
+            z-index: 999;
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+
+        .mobile-nav.active {
+            display: flex;
+        }
+
+        .mobile-nav a {
+            padding: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-left: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .mobile-nav a:hover,
+        .mobile-nav a.active {
+            color: var(--neon-blue);
+            border-left-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        /* -----------------------------------------------------------
+           MAIN LAYOUT & SECTIONS
+        ----------------------------------------------------------- */
+        main {
+            margin-top: 70px;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.5s ease-in-out;
+        }
+
+        section.active-section {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        /* -----------------------------------------------------------
+           HOME SECTION (HERO)
+        ----------------------------------------------------------- */
+        #home {
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 60px;
+            border-radius: 20px;
+            border: var(--glass-border);
+            backdrop-filter: blur(5px);
+            max-width: 800px;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.1);
+            margin: 20px;
+        }
+
+        .hero-title {
+            font-family: var(--font-head);
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: var(--text-muted);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: var(--transition);
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #fff;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 243, 255, 0.1);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* -----------------------------------------------------------
+           DASHBOARD
+        ----------------------------------------------------------- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--glass-blur));
+            border: var(--glass-border);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* HUD Corners */
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--neon-blue);
+            border-left: 2px solid var(--neon-blue);
+        }
+
+        .glass-panel::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid var(--neon-blue);
+            border-right: 2px solid var(--neon-blue);
+        }
+
+        .panel-title {
+            font-family: var(--font-head);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: var(--font-head);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Live Logs */
+        .log-terminal {
+            font-family: monospace;
+            font-size: 0.8rem;
+            height: 300px;
+            overflow-y: auto;
+            color: var(--neon-green);
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            border-bottom: 1px solid rgba(10, 255, 10, 0.1);
+            padding-bottom: 2px;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            margin-right: 10px;
+        }
+
+        .log-warn {
+            color: var(--neon-red);
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        /* -----------------------------------------------------------
+           SCAN SYSTEM
+        ----------------------------------------------------------- */
+        #scan-interface {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .radar-container {
+            width: 300px;
+            height: 300px;
+            margin: 40px auto;
+            position: relative;
+            border-radius: 50%;
+            border: 2px solid var(--neon-blue);
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2) inset;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(0, 243, 255, 0.4) 360deg);
+            animation: radar-spin 2s linear infinite;
+        }
+
+        @keyframes radar-spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .scan-target-icon {
+            font-size: 4rem;
+            color: var(--text-main);
+            z-index: 2;
+        }
+
+        .scan-controls {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .scan-results {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            display: none;
+            /* Hidden until scan complete */
+        }
+
+        .result-card {
+            padding: 20px;
+            border: 1px solid var(--text-muted);
+            border-radius: 8px;
+            text-align: left;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-wrapper {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #333;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--neon-green);
+            transition: width 0.1s linear;
+        }
+
+        /* -----------------------------------------------------------
+           SERVICES & AWARENESS
+        ----------------------------------------------------------- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .service-card {
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-blue);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+        }
+
+        .awareness-article {
+            margin-bottom: 20px;
+        }
+
+        .awareness-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            cursor: pointer;
+            border-left: 3px solid var(--neon-purple);
+        }
+
+        .awareness-content {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .awareness-content.show {
+            display: block;
+        }
+
+        /* -----------------------------------------------------------
+           CONTACT
+        ----------------------------------------------------------- */
+        .contact-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--text-muted);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            transition: var(--transition);
+            font-size: 16px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(10, 255, 10, 0.2);
+        }
+
+        /* -----------------------------------------------------------
+           MODALS & ALERTS
+        ----------------------------------------------------------- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-panel);
+            border-left: 4px solid var(--neon-green);
+            color: #fff;
+            padding: 15px 25px;
+            backdrop-filter: blur(10px);
+            transform: translateX(200%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.active {
+            transform: translateX(0);
+        }
+
+        .offline-warning {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: var(--neon-red);
+            color: #fff;
+            text-align: center;
+            padding: 10px;
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            z-index: 1500;
+            display: none;
+        }
+
+        /* -----------------------------------------------------------
+           RESPONSIVE DESIGN
+        ----------------------------------------------------------- */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                height: auto;
+            }
+
+            .sys-info {
+                gap: 10px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                min-height: 100vh;
+            }
+
+            header {
+                padding: 0 15px;
+                height: 60px;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+                letter-spacing: 1px;
+            }
+
+            nav ul {
+                display: none;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sys-info {
+                gap: 8px;
+                font-size: 0.7rem;
+                flex-direction: column;
+                align-items: flex-end;
+            }
+
+            main {
+                margin-top: 60px;
+            }
+
+            section {
+                padding: 20px;
+                height: auto;
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 100%;
+                transform: none;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            section.active-section {
+                display: block;
+            }
+
+            section {
+                display: none;
+            }
+
+            #home {
+                display: flex;
+                height: 100vh;
+            }
+
+            .hero-content {
+                padding: 40px 20px;
+                max-width: 90%;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                margin-bottom: 25px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 15px;
+            }
+
+            .radar-container {
+                width: 250px;
+                height: 250px;
+                margin: 30px auto;
+            }
+
+            .scan-target-icon {
+                font-size: 3rem;
+            }
+
+            .panel-title {
+                font-size: 1rem;
+            }
+
+            .log-terminal {
+                height: 200px;
+                font-size: 0.75rem;
+            }
+
+            .chart-container {
+                height: 200px;
+            }
+
+            .toast {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                padding: 12px 15px;
+            }
+
+            .contact-wrapper {
+                padding: 15px;
+            }
+
+            .loader-logo {
+                font-size: 2rem;
+            }
+
+            .scan-bar {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                height: 55px;
+            }
+
+            .logo {
+                font-size: 1rem;
+                gap: 5px;
+            }
+
+            .logo i {
+                font-size: 1.2rem;
+            }
+
+            .hero-title {
+                font-size: 1.5rem;
+                line-height: 1.1;
+            }
+
+            .hero-subtitle {
+                font-size: 0.95rem;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+
+            .service-icon {
+                font-size: 2.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.2rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+            }
+
+            .radar-container {
+                width: 200px;
+                height: 200px;
+                margin: 20px auto;
+            }
+
+            .scan-target-icon {
+                font-size: 2.5rem;
+            }
+
+            .form-input,
+            .form-textarea {
+                padding: 10px;
+            }
+
+            main {
+                margin-top: 55px;
+            }
+
+            .sys-info {
+                display: none;
+            }
+
+            #scan-interface h2 {
+                font-size: 1.5rem !important;
+            }
+
+            .mobile-nav {
+                top: 55px;
+            }
+
+            .offline-warning {
+                top: 55px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader-screen" class="flex-center">
+        <div class="loader-content">
+            <div class="loader-logo"><i class="fas fa-shield-halved"></i> CYBERSHIELD AI</div>
+            <div class="scan-bar">
+                <div class="scan-progress" id="scan-progress-bar"></div>
+            </div>
+            <div class="loader-log" id="loader-log">Initializing Kernel...</div>
+        </div>
+    </div>
+
+    <!-- OFFLINE WARNING -->
+    <div class="offline-warning" id="offline-banner">
+        <i class="fas fa-wifi"></i> SYSTEM OFFLINE: SOME FEATURES DISABLED
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo neon-text-blue">
+            <i class="fas fa-shield-virus"></i> <span class="logo-text">CYBERSHIELD</span>
+        </div>
+        <button class="mobile-menu-toggle" id="menu-toggle" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <nav>
+            <ul id="nav-list">
+                <li><a href="#" class="active" data-target="home">Home</a></li>
+                <li><a href="#" data-target="dashboard">Dashboard</a></li>
+                <li><a href="#" data-target="scan">Scan</a></li>
+                <li><a href="#" data-target="services">Services</a></li>
+                <li><a href="#" data-target="awareness">Education</a></li>
+                <li><a href="#" data-target="contact">Contact</a></li>
+            </ul>
+        </nav>
+        <div class="sys-info">
+            <button class="theme-toggle" id="theme-btn"><i class="fas fa-sun"></i></button>
+            <span id="sys-ip">IP: 192.168.1.X</span>
+            <span id="sys-loc">Loc: Unknown</span>
+            <span id="sys-time">00:00:00</span>
+        </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION MENU -->
+    <nav class="mobile-nav" id="mobile-nav">
+        <a href="#" class="active" data-target="home" onclick="navigateToMobile(event, 'home')">Home</a>
+        <a href="#" data-target="dashboard" onclick="navigateToMobile(event, 'dashboard')">Dashboard</a>
+        <a href="#" data-target="scan" onclick="navigateToMobile(event, 'scan')">Scan</a>
+        <a href="#" data-target="services" onclick="navigateToMobile(event, 'services')">Services</a>
+        <a href="#" data-target="awareness" onclick="navigateToMobile(event, 'awareness')">Education</a>
+        <a href="#" data-target="contact" onclick="navigateToMobile(event, 'contact')">Contact</a>
+    </nav>
+
+    <main>
+        <!-- HOME SECTION -->
+        <section id="home" class="active-section">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-content">
+                <h1 class="hero-title">Protecting Digital World <br> with <span class="neon-text-blue">AI
+                        Security</span></h1>
+                <p class="hero-subtitle">Advanced Threat Detection & Real-time Monitoring</p>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="navigateTo('scan')">Start Scan</button>
+                    <button class="btn btn-secondary" onclick="navigateTo('dashboard')">View Dashboard</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard">
+            <div class="dashboard-grid">
+                <!-- Left Panel: Status -->
+                <div class="glass-panel">
+                    <div class="panel-title">
+                        <span>System Status</span> <i class="fas fa-server neon-text-green"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Threat Level</div>
+                            <div class="stat-value neon-text-green">LOW</div>
+                        </div>
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Active Nodes</div>
+                            <div class="stat-value">142</div>
+                        </div>
+                        <i class="fas fa-network-wired fa-2x" style="color: var(--neon-blue)"></i>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">CPU Load</div>
+                            <div class="stat-value">34%</div>
+                        </div>
+                        <i class="fas fa-microchip fa-2x" style="color: var(--neon-purple)"></i>
+                    </div>
+
+                    <div class="panel-title" style="margin-top: 20px;">Live Logs</div>
+                    <div class="log-terminal" id="log-terminal">
+                        <!-- Logs injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Center Panel: Charts -->
+                <div class="glass-panel">
+                    <div class="panel-title">Traffic Analysis</div>
+                    <div class="chart-container">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                    <div class="panel-title" style="margin-top: 20px;">Threat Distribution</div>
+                    <div class="chart-container">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Security Cards -->
+                <div class="glass-panel">
+                    <div class="panel-title">Quick Actions</div>
+                    <button class="btn btn-secondary" style="width:100%; margin-bottom:10px;"
+                        onclick="showToast('Firewall Refreshed', 'success')">
+                        <i class="fas fa-sync"></i> Refresh Firewall
+                    </button>
+                    <button class="btn btn-secondary" style="width:100%; margin-bottom:10px;"
+                        onclick="showToast('Database Locked', 'warning')">
+                        <i class="fas fa-lock"></i> Lock DB
+                    </button>
+
+                    <div class="panel-title" style="margin-top: 20px;">Active Guards</div>
+                    <ul style="list-style: none; font-size: 0.9rem; margin-top: 10px;">
+                        <li style="margin-bottom: 10px; display:flex; justify-content:space-between;">
+                            <span><i class="fas fa-robot neon-text-blue"></i> AI Sentinel</span>
+                            <span class="neon-text-green">Active</span>
+                        </li>
+                        <li style="margin-bottom: 10px; display:flex; justify-content:space-between;">
+                            <span><i class="fas fa-fingerprint"></i> Bio-Auth</span>
+                            <span class="neon-text-green">Active</span>
+                        </li>
+                        <li style="margin-bottom: 10px; display:flex; justify-content:space-between;">
+                            <span><i class="fas fa-globe"></i> NetShield</span>
+                            <span class="neon-text-red">Busy</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCAN SECTION -->
+        <section id="scan">
+            <div id="scan-interface">
+                <h2 class="neon-text-blue" style="font-family: var(--font-head); font-size: 2rem;">System Diagnostic
+                    Tool</h2>
+                <p class="hero-subtitle">Identify vulnerabilities in your network environment</p>
+
+                <div class="radar-container" id="radar">
+                    <div class="radar-sweep" id="radar-sweep" style="display:none;"></div>
+                    <i class="fas fa-laptop-code scan-target-icon" id="scan-icon"></i>
+                </div>
+
+                <div class="progress-wrapper" id="progress-wrapper">
+                    <div class="progress-fill" id="scan-fill"></div>
+                </div>
+                <h3 id="scan-status" style="height: 30px; font-weight: 300; letter-spacing: 2px;">READY TO SCAN</h3>
+
+                <div class="scan-controls">
+                    <button class="btn btn-primary" id="start-scan-btn" onclick="startScan()">INITIATE SCAN</button>
+                </div>
+
+                <div class="scan-results" id="scan-results">
+                    <div class="result-card glass-panel">
+                        <h4><i class="fas fa-bug"></i> Malware</h4>
+                        <h2 class="neon-text-green">0 Detected</h2>
+                    </div>
+                    <div class="result-card glass-panel">
+                        <h4><i class="fas fa-user-secret"></i> Intrusions</h4>
+                        <h2 class="neon-text-green">0 Attempts</h2>
+                    </div>
+                    <div class="result-card glass-panel">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Vulnerabilities</h4>
+                        <h2 class="neon-text-blue">3 Found</h2>
+                    </div>
+                    <div class="result-card glass-panel" style="grid-column: 1/-1; text-align: center;">
+                        <h4>System Integrity</h4>
+                        <h1 class="neon-text-green">98% SECURE</h1>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES SECTION -->
+        <section id="services">
+            <h2 class="neon-text-blue" style="text-align:center; margin-bottom: 40px; font-family: var(--font-head);">
+                Our Security Capabilities</h2>
+            <div class="card-grid">
+                <div class="glass-panel service-card">
+                    <i class="fas fa-wifi service-icon"></i>
+                    <h3>Network Security</h3>
+                    <p style="margin-top:10px; color: var(--text-muted);">Real-time intrusion detection and firewall
+                        management for enterprise networks.</p>
+                </div>
+                <div class="glass-panel service-card">
+                    <i class="fas fa-globe-americas service-icon" style="color: var(--neon-purple);"></i>
+                    <h3>Web Protection</h3>
+                    <p style="margin-top:10px; color: var(--text-muted);">DDoS mitigation and SQL injection prevention
+                        for your web applications.</p>
+                </div>
+                <div class="glass-panel service-card">
+                    <i class="fas fa-cloud service-icon" style="color: var(--neon-green);"></i>
+                    <h3>Cloud Security</h3>
+                    <p style="margin-top:10px; color: var(--text-muted);">End-to-end encryption and access control for
+                        AWS, Azure, and Google Cloud.</p>
+                </div>
+                <div class="glass-panel service-card">
+                    <i class="fas fa-brain service-icon" style="color: var(--neon-red);"></i>
+                    <h3>AI Monitoring</h3>
+                    <p style="margin-top:10px; color: var(--text-muted);">Predictive behavioral analysis to stop
+                        zero-day attacks before they happen.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AWARENESS SECTION -->
+        <section id="awareness">
+            <h2 class="neon-text-blue" style="text-align:center; margin-bottom: 40px; font-family: var(--font-head);">
+                Security Education Base</h2>
+            <div class="card-grid" style="max-width: 900px; margin: 0 auto;">
+                <div class="glass-panel awareness-article">
+                    <div class="awareness-header" onclick="toggleAccordion(this)">
+                        <span><i class="fas fa-virus"></i> Common Cyber Attacks</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="awareness-content">
+                        <p>Phishing, Ransomware, and Man-in-the-Middle (MitM) attacks are the most common threats.
+                            Always verify the sender's email address and avoid clicking on suspicious links.</p>
+                    </div>
+                </div>
+                <div class="glass-panel awareness-article">
+                    <div class="awareness-header" onclick="toggleAccordion(this)">
+                        <span><i class="fas fa-key"></i> Password Safety Guide</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="awareness-content">
+                        <p>Use strong, unique passwords for every account. Implement Two-Factor Authentication (2FA)
+                            wherever possible. A password manager is highly recommended.</p>
+                    </div>
+                </div>
+                <div class="glass-panel awareness-article">
+                    <div class="awareness-header" onclick="toggleAccordion(this)">
+                        <span><i class="fas fa-shield-alt"></i> Security Tips</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="awareness-content">
+                        <ul>
+                            <li>Keep your software and OS updated.</li>
+                            <li>Do not connect to public Wi-Fi without a VPN.</li>
+                            <li>Back up your data regularly.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact">
+            <h2 class="neon-text-blue" style="text-align:center; margin-bottom: 40px; font-family: var(--font-head);">
+                Report A Threat</h2>
+            <div class="glass-panel contact-wrapper">
+                <form id="secure-form" onsubmit="handleContact(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Agent Name</label>
+                        <input type="text" class="form-input" required placeholder="Enter your ID">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Secure Channel</label>
+                        <input type="email" class="form-input" required placeholder="email@domain.com">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-exclamation-circle"></i> Threat Description</label>
+                        <textarea class="form-textarea" rows="5" required
+                            placeholder="Describe the anomaly..."></textarea>
+                    </div>
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn btn-primary" id="encrypt-btn">
+                            <i class="fas fa-lock"></i> Encrypt & Send
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle fa-2x"></i>
+        <div>
+            <h4 id="toast-title">Success</h4>
+            <p id="toast-msg">Operation completed successfully.</p>
+        </div>
+    </div>
+
+    <script>
+        /* -----------------------------------------------------------
+           1. INITIALIZATION & NAVIGATION
+        ----------------------------------------------------------- */
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        // Navigation Logic
+        function navigateTo(targetId) {
+            // Update Nav
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-target') === targetId) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Update Sections
+            sections.forEach(sec => {
+                sec.classList.remove('active-section');
+                if (sec.id === targetId) {
+                    sec.classList.add('active-section');
+                }
+            });
+
+            // Close mobile menu
+            closeMobileMenu();
+        }
+
+        // Mobile Navigation
+        function navigateToMobile(e, targetId) {
+            e.preventDefault();
+            navigateTo(targetId);
+        }
+
+        function toggleMobileMenu() {
+            mobileNav.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            mobileNav.classList.remove('active');
+        }
+
+        // Click Handlers
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = link.getAttribute('data-target');
+                navigateTo(target);
+            });
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('header') && !e.target.closest('.mobile-nav')) {
+                closeMobileMenu();
+            }
+        });
+
+        /* -----------------------------------------------------------
+           2. LOADING SCREEN SEQUENCE
+        ----------------------------------------------------------- */
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader-screen');
+            const bar = document.getElementById('scan-progress-bar');
+            const log = document.getElementById('loader-log');
+
+            const logs = ["Loading Modules...", "Connecting to Neural Net...", "Handshake Verified...", "System Ready."];
+            let step = 0;
+
+            const interval = setInterval(() => {
+                if (step < logs.length) {
+                    log.innerText = logs[step];
+                    bar.style.width = `${(step + 1) * 25}%`;
+                    step++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        setTimeout(() => {
+                            loader.classList.add('hidden');
+                            initThreeJS(); // Start heavy animations after load
+                            initCharts();   // Start charts
+                            startLogSim();  // Start dashboard logs
+                        }, 500);
+                    }, 500);
+                }
+            }, 400);
+        });
+
+        /* -----------------------------------------------------------
+           3. SYSTEM UTILITIES (Time, IP, Location, Offline)
+        ----------------------------------------------------------- */
+
+        // Fake IP
+        document.getElementById('sys-ip').innerText = `IP: 192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+
+        // Real Time
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('sys-time').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+        }, 1000);
+
+        // Browser Location (Real API)
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lat = position.coords.latitude.toFixed(2);
+                const long = position.coords.longitude.toFixed(2);
+                document.getElementById('sys-loc').innerText = `LOC: ${lat}, ${long}`;
+            }, () => {
+                document.getElementById('sys-loc').innerText = "LOC: Denied";
+            });
+        }
+
+        // Offline Warning
+        window.addEventListener('offline', () => document.getElementById('offline-banner').style.display = 'block');
+        window.addEventListener('online', () => document.getElementById('offline-banner').style.display = 'none');
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            const icon = themeBtn.querySelector('i');
+            if (document.body.classList.contains('light-mode')) {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                // Update charts for light mode
+                if (threatChart) threatChart.options.plugins.legend.labels.color = '#333';
+            } else {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                if (threatChart) threatChart.options.plugins.legend.labels.color = '#fff';
+            }
+        });
+
+        /* -----------------------------------------------------------
+           4. THREE.JS BACKGROUND (Particles)
+        ----------------------------------------------------------- */
+        function initThreeJS() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 15; // Spread
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0x00f3ff,
+                transparent: true,
+                opacity: 0.8,
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            camera.position.z = 3;
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = event.clientX / window.innerWidth - 0.5;
+                mouseY = event.clientY / window.innerHeight - 0.5;
+            });
+
+            // Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Animation Loop
+            const animate = () => {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.001;
+
+                // Parallax
+                particlesMesh.rotation.x += mouseY * 0.05;
+                particlesMesh.rotation.y += mouseX * 0.05;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+        }
+
+        /* -----------------------------------------------------------
+           5. CHART.JS DASHBOARD
+        ----------------------------------------------------------- */
+        let trafficChart, threatChart;
+
+        function initCharts() {
+            // Traffic Line Chart
+            const ctx1 = document.getElementById('trafficChart').getContext('2d');
+
+            // Gradient fill
+            const gradient = ctx1.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(0, 243, 255, 0.5)');
+            gradient.addColorStop(1, 'rgba(0, 243, 255, 0)');
+
+            trafficChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25'],
+                    datasets: [{
+                        label: 'Network Traffic (GB)',
+                        data: [12, 19, 3, 5, 2, 3],
+                        borderColor: '#00f3ff',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: 'white' } } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#888' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#888' } }
+                    }
+                }
+            });
+
+            // Threat Doughnut Chart
+            const ctx2 = document.getElementById('threatChart').getContext('2d');
+            threatChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Safe', 'Warning', 'Critical'],
+                    datasets: [{
+                        data: [85, 10, 5],
+                        backgroundColor: ['#0aff0a', '#ff003c', '#e0e0e0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { color: 'white' } } }
+                }
+            });
+
+            // Simulate Live Data
+            setInterval(() => {
+                const newData = Math.floor(Math.random() * 20);
+                trafficChart.data.datasets[0].data.shift();
+                trafficChart.data.datasets[0].data.push(newData);
+                trafficChart.update();
+            }, 3000);
+        }
+
+        /* -----------------------------------------------------------
+           6. SIMULATION LOGIC (Scan & Logs)
+        ----------------------------------------------------------- */
+
+        // Dashboard Logs
+        function startLogSim() {
+            const terminal = document.getElementById('log-terminal');
+            const messages = [
+                "Packet intercepted from 192.168.0.1",
+                "Integrity check: PASSED",
+                "User login: admin_01",
+                "Port 8080: Access Denied",
+                "Updating threat definitions...",
+                "Heartbeat signal sent.",
+                "Encrypting data stream...",
+                "Scanning ports 20-4000..."
+            ];
+
+            setInterval(() => {
+                const msg = messages[Math.floor(Math.random() * messages.length)];
+                const time = new Date().toLocaleTimeString();
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                if (msg.includes("Denied") || msg.includes("intercepted")) div.classList.add('log-warn');
+                div.innerHTML = `<span class="log-time">[${time}]</span> ${msg}`;
+                terminal.appendChild(div);
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 1500);
+        }
+
+        // Scan System
+        let scanning = false;
+        function startScan() {
+            if (scanning) return;
+            scanning = true;
+
+            const btn = document.getElementById('start-scan-btn');
+            const sweep = document.getElementById('radar-sweep');
+            const progress = document.getElementById('progress-wrapper');
+            const fill = document.getElementById('scan-fill');
+            const status = document.getElementById('scan-status');
+            const results = document.getElementById('scan-results');
+            const icon = document.getElementById('scan-icon');
+
+            btn.disabled = true;
+            btn.classList.add('hidden');
+            sweep.style.display = 'block';
+            progress.style.display = 'block';
+            results.style.display = 'none';
+            icon.className = "fas fa-circle-notch fa-spin scan-target-icon neon-text-blue";
+
+            let width = 0;
+            status.innerText = "INITIALIZING SCANNERS...";
+
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    scanning = false;
+                    finishScan(btn, status, sweep, progress, icon);
+                } else {
+                    width++;
+                    fill.style.width = width + '%';
+
+                    if (width < 30) status.innerText = "SCANNING PORTS...";
+                    else if (width < 60) status.innerText = "ANALYZING FILE SYSTEM...";
+                    else if (width < 90) status.innerText = "CHECKING MALWARE SIGNATURES...";
+                    else status.innerText = "FINALIZING REPORT...";
+                }
+            }, 30);
+        }
+
+        function finishScan(btn, status, sweep, progress, icon) {
+            status.innerText = "SCAN COMPLETE";
+            status.classList.add("neon-text-green");
+            sweep.style.display = 'none';
+            progress.style.display = 'none';
+            icon.className = "fas fa-check-circle scan-target-icon neon-text-green";
+
+            document.getElementById('scan-results').style.display = 'grid';
+            showToast("System Scan Completed", "success");
+        }
+
+        /* -----------------------------------------------------------
+           7. INTERACTIONS (Accordion, Form, Toast)
+        ----------------------------------------------------------- */
+
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.fa-chevron-down');
+
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                icon.style.transform = "rotate(0deg)";
+            } else {
+                content.style.display = "block";
+                icon.style.transform = "rotate(180deg)";
+            }
+        }
+
+        function handleContact(e) {
+            e.preventDefault();
+            const btn = document.getElementById('encrypt-btn');
+            const originalText = btn.innerHTML;
+
+            // Fake Encryption Visual
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Encrypting...';
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Sent Securely';
+                btn.style.borderColor = 'var(--neon-green)';
+                btn.style.color = 'var(--neon-green)';
+
+                showToast("Encrypted Message Sent", "success");
+                e.target.reset();
+
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 3000);
+            }, 1500);
+        }
+
+        function showToast(title, type) {
+            const toast = document.getElementById('toast');
+            const tTitle = document.getElementById('toast-title');
+            const tMsg = document.getElementById('toast-msg');
+            const icon = toast.querySelector('i');
+
+            tTitle.innerText = title;
+
+            if (type === 'success') {
+                icon.className = "fas fa-check-circle fa-2x";
+                toast.style.borderLeftColor = "var(--neon-green)";
+            } else {
+                icon.className = "fas fa-exclamation-triangle fa-2x";
+                toast.style.borderLeftColor = "var(--neon-red)";
+            }
+
+            toast.classList.add('active');
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+    </script>
+</body>
+
+</html>
